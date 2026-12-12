@@ -16,7 +16,7 @@ import android.os.Build;
 
 public final class ReturnNotification extends BroadcastReceiver {
     static final String OPEN_RETURN = "local.scantimer.OPEN_RETURN";
-    private static final String CHANNEL = "return_shortcut";
+    static final String CHANNEL = "return_shortcut";
     private static final int ID = 52;
 
     static boolean isPending(Context context) {
@@ -43,6 +43,16 @@ public final class ReturnNotification extends BroadcastReceiver {
         return context.getSharedPreferences("ride_timer", Context.MODE_PRIVATE);
     }
 
+    static void restoreIfMissing(Context context) {
+        if (!isPending(context)) return;
+        NotificationManager nm = context.getSystemService(NotificationManager.class);
+        if (!nm.areNotificationsEnabled()) return;
+        for (android.service.notification.StatusBarNotification item : nm.getActiveNotifications()) {
+            if (item.getId() == ID) return;
+        }
+        show(context);
+    }
+
     private static void show(Context context) {
         NotificationManager notifications = context.getSystemService(NotificationManager.class);
         if (!notifications.areNotificationsEnabled()) {
@@ -66,7 +76,7 @@ public final class ReturnNotification extends BroadcastReceiver {
         drawing.draw(new Canvas(icon));
         notifications.notify(ID, builder.setSmallIcon(Icon.createWithBitmap(icon))
                 .setContentTitle("还车")
-                .setContentText("点此打开美团骑行")
+                .setContentText("打开美团单车，确认还车")
                 .setContentIntent(shortcut)
                 .setOngoing(true)
                 .setShowWhen(false)

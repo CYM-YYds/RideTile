@@ -8,6 +8,7 @@ import android.service.quicksettings.TileService;
 
 public final class ScanTile extends TileService {
     @Override public void onStartListening() {
+        ReturnNotification.restoreIfMissing(this);
         Tile tile = getQsTile();
         boolean ridePending = ReturnNotification.isPending(this);
         tile.setLabel(ridePending ? "还车" : "骑车");
