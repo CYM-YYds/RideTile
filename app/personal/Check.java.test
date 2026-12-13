@@ -1,0 +1,32 @@
+package local.scantimer;
+import java.io.*;
+class Check {
+ public static void main(String[] args)throws Exception{
+  BufferedReader in=new BufferedReader(new InputStreamReader(System.in,"UTF-8"));
+  String[] labels={"","跳过","还车","拍照还车","确认还车","立即支付","继续骑行","调度费","禁止还车"};
+  RidePage[] pages=new RidePage[labels.length];
+  for(int i=0;i<pages.length;i++)pages[i]=new RidePage(1080,2400);
+  String line;
+  while((line=in.readLine())!=null){
+   String[] t=line.split(" ",5);
+   for(RidePage p:pages)p.add(t[4],Integer.parseInt(t[0]),Integer.parseInt(t[1]),Integer.parseInt(t[2]),Integer.parseInt(t[3]));
+  }
+  for(int i=0;i<pages.length;i++){
+   pages[i].add(labels[i],10,10,120,110);
+   if(pages[i].matches()!=(i==0))throw new AssertionError(i);
+  }
+  if(pages[0].canSkip())throw new AssertionError();
+  for(String s:new String[]{"跳过","跳過","跳过 3秒","5s 跳过","跳过广告"}){
+    RidePage p=new RidePage(1080,2400);
+    p.add("廣告",10,10,80,50);
+    p.add(s,850,130,1020,215);
+    if(!p.canSkip() || p.matches())throw new AssertionError(s);
+    p.add("跳过",700,100,810,180);
+    if(p.canSkip())throw new AssertionError("duplicate");
+  }
+  RidePage f=new RidePage(1080,2400);
+  f.add("跳过",80,800,230,890);
+  if(f.canSkip())throw new AssertionError("unrelated");
+  System.out.println("ride, blockers and ad checks passed");
+ }
+}
