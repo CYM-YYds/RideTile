@@ -11,7 +11,7 @@ public final class ScanTile extends TileService {
         ReturnNotification.restoreIfMissing(this);
         Tile tile = getQsTile();
         boolean ridePending = ReturnNotification.isPending(this);
-        tile.setLabel(ridePending ? "还车" : "骑车");
+        tile.setLabel((ridePending ? "还车" : "骑车")+RideRoute.SUFFIX);
         tile.setState(ridePending ? Tile.STATE_ACTIVE : Tile.STATE_INACTIVE);
         tile.updateTile();
     }

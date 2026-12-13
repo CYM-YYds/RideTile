@@ -86,7 +86,7 @@ public final class ReturnNotification extends BroadcastReceiver {
         drawing.draw(new Canvas(icon));
         notifications.notify(ID, builder.setSmallIcon(Icon.createWithBitmap(icon))
                 .setContentTitle("还车")
-                .setContentText("打开美团单车，确认还车")
+                .setContentText("打开"+RideRoute.DEST+"，确认还车")
                 .setContentIntent(shortcut)
                 .setOngoing(true)
                 .setShowWhen(false)

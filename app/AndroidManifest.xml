@@ -1,10 +1,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="local.scantimer" android:versionCode="22" android:versionName="1.11.0-preview1">
+    package="local.scantimer" android:versionCode="23" android:versionName="1.11.0-preview2">
     <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34"/>
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <uses-permission android:name="com.android.alarm.permission.SET_ALARM"/>
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
-    <queries><package android:name="com.sankuai.meituan"/><intent><action android:name="android.intent.action.SET_TIMER"/></intent><package android:name="com.tencent.mm"/></queries>
+    <queries><package android:name="com.sankuai.meituan"/><intent><action android:name="android.intent.action.SET_TIMER"/></intent></queries>
     <application android:label="骑车 / 还车" android:icon="@drawable/bike_app" android:allowBackup="false"
         android:theme="@style/TransparentLaunch">
         <activity android:name=".SetupActivity" android:theme="@android:style/Theme.Material.Light.NoActionBar" android:exported="true" android:excludeFromRecents="true">

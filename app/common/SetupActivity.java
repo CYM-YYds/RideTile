@@ -103,13 +103,12 @@ public final class SetupActivity extends Activity {
         root.removeAllViews();
         box=root;
         boolean quick=ReturnNotification.quickReturn(this);
-        boolean bike=!quick || ScanActivity.returnIntent().resolveActivity(getPackageManager())!=null;
-        Intent wx=getPackageManager().getLaunchIntentForPackage("com.tencent.mm");
+        String warning=RideRoute.warning(this,quick);
         boolean clock=new Intent(AlarmClock.ACTION_SET_TIMER).resolveActivity(getPackageManager())!=null;
         NotificationManager nm=getSystemService(NotificationManager.class);
         NotificationChannel ch=Build.VERSION.SDK_INT>=26?nm.getNotificationChannel(ReturnNotification.CHANNEL):null;
         boolean enabled=nm.areNotificationsEnabled() && (ch==null || ch.getImportance()!=0);
-        label("骑车 / 还车",28,INK);
+        label("骑车 / 还车"+RideRoute.SUFFIX+"",28,INK);
         card();
         Button duration=new Button(this);
         duration.setText("倒计时时长　　"+minutes(this)+" 分钟　›");
@@ -129,11 +128,10 @@ public final class SetupActivity extends Activity {
             render();
         });
         box.addView(toggle);
-        label(quick?"扫码后再点快捷方式，打开美团单车。":"每次点击都打开微信扫一扫并计时，不显示还车通知。",14,MUTED);
-        if(!bike || wx==null || !clock){
+        label(quick?"扫码后再点快捷方式，打开"+RideRoute.DEST+"。":"每次点击都打开"+RideRoute.SCAN+"并计时，不显示还车通知。",14,MUTED);
+        if(warning!=null || !clock){
             card();
-            if(wx==null) label("未检测到微信，请先安装并登录。",15,MUTED);
-            if(!bike) label("未找到美团单车入口，请安装或更新美团 App。",15,MUTED);
+            if(warning!=null) label(warning,15,MUTED);
             if(!clock) label("未检测到计时入口，请检查系统时钟。",15,MUTED);
         }
         card();
@@ -141,7 +139,7 @@ public final class SetupActivity extends Activity {
         label("任选一种，也可以两个都加。",15,MUTED);
 
         if(Build.VERSION.SDK_INT>=26 && getSystemService(ShortcutManager.class).isRequestPinShortcutSupported())
-            button("添加「骑还车」到桌面",true,this::pin);
+            button("添加「"+RideRoute.NAME+"」到桌面",true,this::pin);
         else label("当前桌面不支持添加，请使用控制中心磁贴。",15,MUTED);
         android.view.View divider=new android.view.View(this);
         divider.setBackgroundColor(0xffdce7e8);
@@ -149,15 +147,15 @@ public final class SetupActivity extends Activity {
         line.setMargins(0,dp(12),0,dp(10));
         box.addView(divider,line);
         label("添加到控制中心",16,GREEN);
-        label("下拉控制中心，点「自定义」或「编辑」。长按下方的「骑车 / 还车」磁贴，拖到上方常用区，点「完成」。",15,MUTED);
+        label("下拉控制中心，点「自定义」或「编辑」。长按下方的「骑车 / 还车"+RideRoute.SUFFIX+"」磁贴，拖到上方常用区，点「完成」。",15,MUTED);
         card();
         label("怎么用",18,INK);
-        label("点桌面「骑还车」或控制中心「骑车」，打开微信扫一扫，同时启动 "+minutes(this)+" 分钟倒计时。",15,MUTED);
+        label("点桌面「"+RideRoute.NAME+"」或控制中心「骑车"+RideRoute.SUFFIX+"」，打开"+RideRoute.SCAN+"，同时启动 "+minutes(this)+" 分钟倒计时。",15,MUTED);
         if(!quick) return;
         label("到达后",16,GREEN);
-        label("磁贴已变为「还车」。点它或再点桌面「骑还车」，打开美团单车，确认还车。",15,MUTED);
+        label("磁贴已变为「还车"+RideRoute.SUFFIX+"」。点它或再点桌面「"+RideRoute.NAME+"」，打开"+RideRoute.DEST+"，确认还车。",15,MUTED);
         if(enabled){
-            label("也可以点通知栏的「还车」打开美团单车。",14,MUTED);
+            label("也可以点通知栏的「还车」打开"+RideRoute.DEST+"。",14,MUTED);
         } else {
             button("开启通知栏还车入口（可选）",false,this::notifications);
         }
@@ -173,7 +171,7 @@ public final class SetupActivity extends Activity {
     }
     private void pin(){
         ShortcutInfo info=new ShortcutInfo.Builder(this,"ride_toggle")
-                .setShortLabel("骑还车").setIcon(Icon.createWithResource(this,R.drawable.bike_app))
+                .setShortLabel(RideRoute.NAME).setIcon(Icon.createWithResource(this,R.drawable.bike_app))
                 .setIntent(new Intent(this,ScanActivity.class).setAction(Intent.ACTION_VIEW)).build();
         if(!getSystemService(ShortcutManager.class).requestPinShortcut(info,null))
             hint("请允许本应用创建桌面快捷方式，或使用控制中心磁贴");

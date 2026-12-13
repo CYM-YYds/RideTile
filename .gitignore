@@ -6,3 +6,8 @@ build/
 local.properties
 .idea/
 *.log
+
+/app/personal/
+/.local/
+/releases/
+/local.ps1
