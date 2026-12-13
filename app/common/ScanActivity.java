@@ -52,6 +52,7 @@ public final class ScanActivity extends Activity {
     private void open(Intent target, boolean returning) {
         try {
             startActivity(target.addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION));
+            RideRoute.afterLaunch(this, returning);
             if (returning) {
                 ReturnNotification.clear(this);
             } else {

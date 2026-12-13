@@ -31,6 +31,7 @@ if($Variant -eq 'personal'){
     $res="$out/res"
     New-Item -ItemType Directory -Force $res | Out-Null
     Copy-Item app/res/* $res -Recurse -Force
+    Copy-Item app/personal/res/* $res -Recurse -Force
     foreach($file in "$res/values/colors.xml","$res/drawable/bike_app.xml"){
         (Get-Content $file -Raw).Replace('#164379','#007859') | Set-Content $file
     }

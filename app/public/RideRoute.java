@@ -17,4 +17,7 @@ final class RideRoute {
                 .setPackage("com.sankuai.meituan")
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
     }
+    static Intent entry(Context c){ return new Intent(c,ScanActivity.class); }
+    static void afterLaunch(android.app.Activity a,boolean returning){}
+    static void settings(SetupActivity a,android.widget.LinearLayout box,boolean quick){}
 }

@@ -26,7 +26,7 @@ public final class SetupActivity extends Activity {
         root.addView(box);
         ((LinearLayout.LayoutParams)box.getLayoutParams()).topMargin=dp(12);
     }
-    private void label(String s,int size,int color){
+    void label(String s,int size,int color){
         TextView v=new TextView(this);
         v.setText(s);
         v.setTextSize(size);
@@ -36,7 +36,7 @@ public final class SetupActivity extends Activity {
         v.setLineSpacing(dp(3),1);
         box.addView(v);
     }
-    private void button(String title,boolean primary,Runnable action){
+    void button(String title,boolean primary,Runnable action){
         Button b=new Button(this);
         b.setAllCaps(false);
         b.setText(title);
@@ -98,7 +98,7 @@ public final class SetupActivity extends Activity {
         input.requestFocus();
         dialog.getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE);
     }
-    private void render(){
+    void render(){
         ReturnNotification.restoreIfMissing(this);
         root.removeAllViews();
         box=root;
@@ -129,6 +129,7 @@ public final class SetupActivity extends Activity {
         });
         box.addView(toggle);
         label(quick?"扫码后再点快捷方式，打开"+RideRoute.DEST+"。":"每次点击都打开"+RideRoute.SCAN+"并计时，不显示还车通知。",14,MUTED);
+        RideRoute.settings(this,box,quick);
         if(warning!=null || !clock){
             card();
             if(warning!=null) label(warning,15,MUTED);
@@ -172,7 +173,7 @@ public final class SetupActivity extends Activity {
     private void pin(){
         ShortcutInfo info=new ShortcutInfo.Builder(this,"ride_toggle")
                 .setShortLabel(RideRoute.NAME).setIcon(Icon.createWithResource(this,R.drawable.bike_app))
-                .setIntent(new Intent(this,ScanActivity.class).setAction(Intent.ACTION_VIEW)).build();
+                .setIntent(RideRoute.entry(this).setAction(Intent.ACTION_VIEW)).build();
         if(!getSystemService(ShortcutManager.class).requestPinShortcut(info,null))
             hint("请允许本应用创建桌面快捷方式，或使用控制中心磁贴");
     }

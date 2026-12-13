@@ -77,7 +77,7 @@ public final class ReturnNotification extends BroadcastReceiver {
         } else {
             builder = new Notification.Builder(context).setPriority(Notification.PRIORITY_LOW);
         }
-        Intent open = new Intent(context, ScanActivity.class).setAction(OPEN_RETURN)
+        Intent open = RideRoute.entry(context).setAction(OPEN_RETURN)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION);
         PendingIntent shortcut = PendingIntent.getActivity(context, 1, open, PendingIntent.FLAG_IMMUTABLE);
         Drawable drawing = context.getDrawable(R.drawable.bike_notification);

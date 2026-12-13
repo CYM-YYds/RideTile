@@ -25,7 +25,7 @@ public final class ScanTile extends TileService {
     }
 
     private void launch() {
-        Intent intent = new Intent(this, ScanActivity.class)
+        Intent intent = RideRoute.entry(this)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION);
         if (Build.VERSION.SDK_INT >= 34) {
             startActivityAndCollapse(PendingIntent.getActivity(this, 0, intent,
