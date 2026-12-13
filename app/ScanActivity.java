@@ -27,12 +27,15 @@ public final class ScanActivity extends Activity {
     }
 
     private boolean isReturning() {
-        return ReturnNotification.OPEN_RETURN.equals(getIntent().getAction())
-                || ReturnNotification.isPending(this);
+        return ReturnNotification.isPending(this);
     }
 
     private void launch() {
         if (!isReturning()) {
+            if (ReturnNotification.OPEN_RETURN.equals(getIntent().getAction())) {
+                finish();
+                return;
+            }
             startSystemTimer();
             return;
         }
@@ -60,7 +63,7 @@ public final class ScanActivity extends Activity {
 
     private void startSystemTimer() {
         Intent timer = new Intent(AlarmClock.ACTION_SET_TIMER)
-                .putExtra(AlarmClock.EXTRA_LENGTH, 50 * 60)
+                .putExtra(AlarmClock.EXTRA_LENGTH, SetupActivity.minutes(this) * 60)
                 .putExtra(AlarmClock.EXTRA_MESSAGE, "记得还单车！")
                 .putExtra(AlarmClock.EXTRA_SKIP_UI, true)
                 .addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION);

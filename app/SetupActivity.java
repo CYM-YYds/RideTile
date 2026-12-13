@@ -60,7 +60,7 @@ public final class SetupActivity extends Activity {
         root.setPadding(dp(18),dp(22),dp(18),dp(32));
         scroll.addView(root);
         setContentView(scroll);
-        if(Build.VERSION.SDK_INT>=33 && !prefs.getBoolean("asked",false)
+        if(ReturnNotification.quickReturn(this) && Build.VERSION.SDK_INT>=33 && !prefs.getBoolean("asked",false)
                 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED){
             notifications();
         }
@@ -70,17 +70,66 @@ public final class SetupActivity extends Activity {
         super.onRequestPermissionsResult(code,names,results);
         render();
     }
+    static int minutes(Context context){
+        return context.getSharedPreferences("setup",0).getInt("minutes",50);
+    }
+    private void editMinutes(){
+        EditText input=new EditText(this);
+        input.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
+        input.setText(String.valueOf(minutes(this)));
+        input.selectAll();
+        FrameLayout wrap=new FrameLayout(this);
+        wrap.setPadding(dp(20),0,dp(20),0);
+        wrap.addView(input);
+        AlertDialog dialog=new AlertDialog.Builder(this)
+                .setTitle("倒计时时长（分钟）")
+                .setMessage("可设置 1～1439 分钟，下次骑车时生效。")
+                .setView(wrap).setNegativeButton("取消",null).setPositiveButton("保存",null).create();
+        dialog.show();
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{
+            int n;
+            try { n=Integer.parseInt(input.getText().toString()); }
+            catch(NumberFormatException e){ n=0; }
+            if(n<1 || n>1439){input.setError("请输入 1～1439 的整数");return;}
+            prefs.edit().putInt("minutes",n).apply();
+            dialog.dismiss();
+            render();
+        });
+        input.requestFocus();
+        dialog.getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE);
+    }
     private void render(){
         ReturnNotification.restoreIfMissing(this);
         root.removeAllViews();
         box=root;
-        boolean bike=ScanActivity.returnIntent().resolveActivity(getPackageManager())!=null;
+        boolean quick=ReturnNotification.quickReturn(this);
+        boolean bike=!quick || ScanActivity.returnIntent().resolveActivity(getPackageManager())!=null;
         Intent wx=getPackageManager().getLaunchIntentForPackage("com.tencent.mm");
         boolean clock=new Intent(AlarmClock.ACTION_SET_TIMER).resolveActivity(getPackageManager())!=null;
         NotificationManager nm=getSystemService(NotificationManager.class);
         NotificationChannel ch=Build.VERSION.SDK_INT>=26?nm.getNotificationChannel(ReturnNotification.CHANNEL):null;
         boolean enabled=nm.areNotificationsEnabled() && (ch==null || ch.getImportance()!=0);
         label("骑车 / 还车",28,INK);
+        card();
+        Button duration=new Button(this);
+        duration.setText("倒计时时长　　"+minutes(this)+" 分钟　›");
+        duration.setTextColor(GREEN);
+        duration.setTextSize(17);
+        duration.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xffe3f4ef));
+        duration.setOnClickListener(v->editMinutes());
+        box.addView(duration);
+        Switch toggle=new Switch(this);
+        toggle.setText("快捷还车");
+        toggle.setTextColor(INK);
+        toggle.setTextSize(17);
+        toggle.setMinHeight(dp(48));
+        toggle.setChecked(quick);
+        toggle.setOnCheckedChangeListener((v,on)->{
+            ReturnNotification.setQuickReturn(this,on);
+            render();
+        });
+        box.addView(toggle);
+        label(quick?"扫码后再点快捷方式，打开美团单车。":"每次点击都打开微信扫一扫并计时，不显示还车通知。",14,MUTED);
         if(!bike || wx==null || !clock){
             card();
             if(wx==null) label("未检测到微信，请先安装并登录。",15,MUTED);
@@ -103,8 +152,8 @@ public final class SetupActivity extends Activity {
         label("下拉控制中心，点「自定义」或「编辑」。长按下方的「骑车 / 还车」磁贴，拖到上方常用区，点「完成」。",15,MUTED);
         card();
         label("怎么用",18,INK);
-        label("出发时",16,GREEN);
-        label("点桌面「骑还车」或控制中心「骑车」，打开微信扫一扫，同时启动 50 分钟倒计时。",15,MUTED);
+        label("点桌面「骑还车」或控制中心「骑车」，打开微信扫一扫，同时启动 "+minutes(this)+" 分钟倒计时。",15,MUTED);
+        if(!quick) return;
         label("到达后",16,GREEN);
         label("磁贴已变为「还车」。点它或再点桌面「骑还车」，打开美团单车，确认还车。",15,MUTED);
         if(enabled){

@@ -19,11 +19,21 @@ public final class ReturnNotification extends BroadcastReceiver {
     static final String CHANNEL = "return_shortcut";
     private static final int ID = 52;
 
+    static boolean quickReturn(Context context) {
+        return state(context).getBoolean("quickReturn", true);
+    }
+
+    static void setQuickReturn(Context context, boolean enabled) {
+        state(context).edit().putBoolean("quickReturn", enabled).apply();
+        if (!enabled) clear(context);
+    }
+
     static boolean isPending(Context context) {
-        return state(context).getLong("deadline", 0) != 0;
+        return quickReturn(context) && state(context).getLong("deadline", 0) != 0;
     }
 
     static void recordRide(Context context) {
+        if (!quickReturn(context)) return;
         state(context).edit().putLong("deadline", 1).apply();
         show(context);
     }
